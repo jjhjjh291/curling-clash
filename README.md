@@ -62,3 +62,7 @@ thing — use it to rescue a stone that is dying short of the house.
 - `index.html` — page shell and styles; loads the local `main.js`.
 - `README.md` — this file.
 - `LICENSE` — MIT License (an OSI-approved open source license).
+
+[![make.fun](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+![rank](https://make.fun/badge/best-curling-game-20261228-2125/jjhjjh291/curling-clash/rank.svg)
+![reward](https://make.fun/badge/best-curling-game-20261228-2125/jjhjjh291/curling-clash/reward.svg)
