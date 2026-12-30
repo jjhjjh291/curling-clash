@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curling Clash — Offline Ice Duel</title>
+<style>
+  :root{
+    --ink:#eef6ff; --muted:#a9bdd6; --panel:rgba(13,28,48,.82); --panel2:rgba(20,42,70,.72);
+    --line:rgba(154,197,255,.22); --red:#ff4d5e; --yellow:#ffd23f; --blue:#4da3ff; --green:#39d98a;
+    --shadow:0 24px 70px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 520px at 18% -10%,rgba(77,163,255,.34),transparent 60%),
+      radial-gradient(800px 500px at 92% 0%,rgba(255,77,94,.20),transparent 58%),
+      linear-gradient(160deg,#071426 0%,#0a1d36 52%,#06101f 100%);
+    padding:22px;
+  }
+  .app{max-width:1440px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:2px 2px 16px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:54px;height:54px;border-radius:50%;position:relative;flex:0 0 auto;
+    background:radial-gradient(circle at 35% 30%,#fff 0 12%,#c8d6e6 13% 34%,#7e93ab 35% 58%,#46586e 59% 100%);
+    box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 -8px 16px rgba(0,0,0,.28)}
+  .logo:before{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--red);box-shadow:inset 0 3px 7px rgba(255,255,255,.55),inset 0 -5px 9px rgba(0,0,0,.25)}
+  .logo:after{content:"";position:absolute;left:13px;right:13px;top:23px;height:8px;border-radius:99px;background:#b51f30;transform:rotate(-18deg);box-shadow:0 2px 5px rgba(0,0,0,.35)}
+  h1{font-size:clamp(28px,4vw,46px);line-height:.95;margin:0;letter-spacing:.02em;text-transform:uppercase}
+  h1 span{color:var(--yellow)}
+  .tag{color:var(--muted);margin-top:7px;font-size:14px}
+  .scorebar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px;min-width:104px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+  .chip small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.13em;font-size:10px;margin-bottom:3px}
+  .chip b{font-size:22px}
+  .chip.red b{color:#ff8290}.chip.yellow b{color:var(--yellow)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  .stage{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:12px;box-shadow:var(--shadow)}
+  canvas{display:block;width:100%;height:auto;border-radius:18px;background:#dceefb}
+  .banner{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 6px 2px;color:var(--muted);font-size:14px}
+  .banner strong{color:var(--ink)}
+  .dots{display:flex;gap:5px;align-items:center}
+  .dot{width:13px;height:13px;border-radius:50%;background:#5b718c;border:2px solid rgba(255,255,255,.5)}
+  .dot.red{background:var(--red)}.dot.yellow{background:var(--yellow)}.dot.used{opacity:.22}
+  aside{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+  aside h2{margin:0 0 4px;font-size:19px}
+  aside p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,.24);padding:5px;border-radius:14px;margin-bottom:12px}
+  button,select{font:inherit}
+  .seg button,.ghost{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:10px;padding:9px 10px;cursor:pointer;font-weight:700}
+  .seg button.active{background:#eaf4ff;color:#10233c}
+  label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.11em;margin:15px 0 7px}
+  label output{color:var(--ink);font-weight:800;letter-spacing:0}
+  input[type=range]{width:100%;accent-color:var(--yellow);height:26px;cursor:pointer}
+  select{width:100%;background:#10233c;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .throw{width:100%;border:0;border-radius:16px;padding:15px 16px;margin-top:18px;cursor:pointer;color:#231600;font-weight:900;font-size:17px;
+    background:linear-gradient(135deg,#ffe066,#ffb020);box-shadow:0 14px 30px rgba(255,176,32,.28)}
+  .throw:active{transform:translateY(1px)}
+  .throw:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+  .ghost{border-color:var(--line);background:var(--panel2);color:var(--ink)}
+  .ghost:active,.ghost.held{background:#24507f}
+  .next{width:100%;display:none;border:0;border-radius:16px;padding:14px;margin-top:10px;cursor:pointer;background:linear-gradient(135deg,#53e0a0,#18b978);color:#042314;font-weight:900}
+  .help{margin-top:16px;border-top:1px solid var(--line);padding-top:13px;color:var(--muted);font-size:12.5px;line-height:1.65}
+  kbd{background:#1b3555;border:1px solid #35597f;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#fff;font-family:inherit}
+  .legend{display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .sw{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:5px}
+  footer{color:#7289a5;font-size:12px;text-align:center;margin:16px 0 2px}
+  @media(max-width:980px){main{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.scorebar{justify-content:flex-start}}
+  @media(max-width:560px){body{padding:12px}.chip{min-width:88px;padding:8px 11px}.banner{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Curling <span>Clash</span></h1>
+        <div class="tag">Draw it. Curl it. Sweep it home. A complete offline ice duel.</div>
+      </div>
+    </div>
+    <div class="scorebar" aria-label="Scoreboard">
+      <div class="chip"><small>End</small><b id="endLabel">1 / 4</b></div>
+      <div class="chip red"><small id="redName">You · Red</small><b id="redScore">0</b></div>
+      <div class="chip yellow"><small id="yellowName">AI · Yellow</small><b id="yellowScore">0</b></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <canvas id="game" width="1100" height="640" aria-label="Curling sheet"></canvas>
+      <div class="banner">
+        <div id="message"><strong>Red to throw.</strong> Move the mouse to aim, then release a stone.</div>
+        <div class="dots" id="stoneDots" aria-label="Stones remaining"></div>
+      </div>
+    </section>
+
+    <aside>
+      <h2>Shot controls</h2>
+      <p>Four stones per side, four ends. Closest stone to the button scores — every stone beating your rival’s best adds a point.</p>
+
+      <div class="seg" role="group" aria-label="Game mode">
+        <button id="modeAi" class="active" type="button">Vs AI</button>
+        <button id="mode2p" type="button">2 Players</button>
+      </div>
+
+      <label for="difficulty">AI difficulty</label>
+      <select id="difficulty">
+        <option value="chill">Chill — friendly misses</option>
+        <option value="club" selected>Club — a real match</option>
+        <option value="pro">Pro — ruthless takeouts</option>
+      </select>
+
+      <label for="angle">Aim angle <output id="angleOut">0.0°</output></label>
+      <input id="angle" type="range" min="-14" max="14" step="0.1" value="0">
+
+      <label for="power">Weight / power <output id="powerOut">48</output></label>
+      <input id="power" type="range" min="18" max="100" step="1" value="48">
+
+      <label for="spin">Curl / spin <output id="spinOut">Straight</output></label>
+      <input id="spin" type="range" min="-100" max="100" step="5" value="0">
+
+      <button class="throw" id="throwBtn" type="button">🥌 Release stone</button>
+      <button class="next" id="nextBtn" type="button">Next end →</button>
+      <div class="row">
+        <button class="ghost" id="sweepBtn" type="button">🧹 Hold to sweep</button>
+        <button class="ghost" id="restartBtn" type="button">↻ Restart match</button>
+      </div>
+      <div class="row">
+        <button class="ghost" id="soundBtn" type="button">🔊 Sound on</button>
+        <button class="ghost" id="demoBtn" type="button">✦ Demo shot</button>
+      </div>
+
+      <div class="legend">
+        <span><i class="sw" style="background:var(--red)"></i>Red stones</span>
+        <span><i class="sw" style="background:var(--yellow)"></i>Yellow stones</span>
+      </div>
+
+      <div class="help">
+        <b style="color:var(--ink)">How to play</b><br>
+        Move mouse on the ice to aim. Hold <kbd>Space</kbd> to charge weight, release to throw — or use the sliders and button.
+        <kbd>←</kbd><kbd>→</kbd> fine aim · <kbd>A</kbd>/<kbd>D</kbd> curl · hold <kbd>S</kbd> while your stone slides to sweep (less friction, straighter line).
+        Stones stopping before the red hog line, or leaving the sheet, are removed.
+      </div>
+    </aside>
+  </main>
+  <footer>Original offline game · No downloads, accounts, tracking, or network needed · Just open index.html</footer>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
