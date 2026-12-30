@@ -437,6 +437,15 @@ interface ShotPlan { angle: number; power: number; spin: number; label: string; 
       ctx.fillText("SWEEP!", s.x, s.y - 46);
     }
 
+    // On-sheet HUD: end, score and hammer, so the state reads at a glance.
+    ctx.save();
+    ctx.fillStyle = "rgba(6,20,38,.72)"; roundRect(44, 44, 540, 40, 14); ctx.fill();
+    ctx.strokeStyle = "rgba(154,197,255,.35)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = "800 19px system-ui,sans-serif"; ctx.textAlign = "left";
+    const hammer: Team = end % 2 === 1 ? "yellow" : "red";
+    ctx.fillStyle = "#fff";
+    ctx.fillText("END " + end + "/" + TOTAL_ENDS + "   RED " + scores.red + " — " + scores.yellow + " YELLOW   HAMMER: " + hammer.toUpperCase(), 62, 70);
+    ctx.restore();
     // End / game flash.
     if (flash && performance.now() < flash.until) {
       ctx.save();
